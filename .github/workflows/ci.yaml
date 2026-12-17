@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@v23
+      # ビルドはせず評価のみ。flake 更新で多い option 改名・削除による評価エラーを検出する
+      # ponytail: 評価のみ。ビルド失敗（パッケージのビルドエラー）は検出しない。必要なら nix build に変える
+      - run: nix eval --impure --no-update-lock-file --raw ".#homeConfigurations.$USER.activationPackage.drvPath"
+      - run: nix eval --impure --no-update-lock-file --raw .#darwinConfigurations.default.system.drvPath
