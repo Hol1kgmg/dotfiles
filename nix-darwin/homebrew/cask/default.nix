@@ -13,6 +13,7 @@
     # ターミナル
     "wezterm"
     "kitty"              # 試用中 (docs/adr/terminal-env/0006-trial-kitty.md)
+    "rex-app"            # 試用中 (docs/adr/terminal-env/0008-trial-rex.md)
     # "wezterm@nightly"  # NixのmacOSビルドに問題があるためHomebrewで管理
     # "cmux"             # バグが多かったので、導入見送り
     # "ghostty"

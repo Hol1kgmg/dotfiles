@@ -15,6 +15,7 @@ WezTerm のターミナルマルチプレクサ運用モード(herdr / native / 
 | [0005](./0005-reject-orca.md) | Orca への移行を見送る | superseded by [0007](./0007-trial-orca.md) | 2026-10-17 |
 | [0006](./0006-trial-kitty.md) | kitty を WezTerm と並行して試用する | proposed | 2026-10-17 |
 | [0007](./0007-trial-orca.md) | Orca を Prefix なしの操作体系で試用する | proposed | 2026-10-20 |
+| [0008](./0008-trial-rex.md) | Rex を試用する | proposed | 2026-12-17 |
 
 ## 命名規則
 
