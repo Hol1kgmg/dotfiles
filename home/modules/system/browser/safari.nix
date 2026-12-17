@@ -7,7 +7,7 @@
     echo "Applying Safari settings..."
 
     # Safariが開いている場合はスキップ
-    SAFARI_RUNNING=$(/bin/ps aux | /usr/bin/grep -v grep | /usr/bin/grep -c "Safari.app/Contents/MacOS/Safari$" || echo "0")
+    SAFARI_RUNNING=$(/bin/ps aux | /usr/bin/grep -v grep | /usr/bin/grep -c "Safari.app/Contents/MacOS/Safari$" || true)
     if [ "$SAFARI_RUNNING" -gt 0 ]; then
       echo -e "\033[1;33mWARNING: Safari起動中のため設定をスキップしました\033[0m"
     else
