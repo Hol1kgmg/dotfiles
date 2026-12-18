@@ -65,11 +65,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795373241,
-        "narHash": "sha256-Gd1+Oaj8nS+p1qLpKk4MGv/qGh62+lTkX4262e2UDgc=",
+        "lastModified": 1797416553,
+        "narHash": "sha256-8MZLgr1r1u8z5OYfWcxBVVgOSYonjpVLFEZFli5PEJQ=",
         "owner": "LnL7",
         "repo": "nix-darwin",
-        "rev": "663d8b962a11cda261b6e9f14e03911fac94baf0",
+        "rev": "ba9484b65de6511c9f1feaafb6d19110f5aa90bc",
         "type": "github"
       },
       "original": {
