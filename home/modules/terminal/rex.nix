@@ -12,6 +12,13 @@
     '';
   };
 
+  # スキル本体は rex に同梱されるため、ファイルは管理せず setup(冪等)だけ実行する
+  home.activation.rexAgentSkill = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ -x /opt/homebrew/bin/rex ]; then
+      $DRY_RUN_CMD /opt/homebrew/bin/rex skill setup || echo "Rex skill setup failed"
+    fi
+  '';
+
   # rns: 新しい Rex セッションを作って移動し、そこで cdi → 移動先のディレクトリ名をセッション名にする
   # セッション切替(rex do)には Rex.app の Settings > General > Remote Control をオンにする必要がある
   programs.zsh.initContent = lib.mkAfter ''
