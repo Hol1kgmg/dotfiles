@@ -60,6 +60,11 @@ Homebrew 公式 cask `rex-app`(安定版)で並行導入する。herdr は使わ
   2. `home-manager switch --flake .#$(whoami) --impure`
   3. Rex.app の Settings > General で Remote Control をオンにする(設定画面専用のため dotfiles 管理外)
   4. `init.lua` の変更は `home-manager switch` 時に自動で `rex config reload` される(`rex.nix` の `onChange`)。Rex 自体はファイルの変更を監視しない。検証は `rex config check`
+  5. [エージェント用スキル](https://www.superlogical.com/rex/docs/automate/agent-skill)は `home-manager switch` 時に `rex skill setup` で導入・更新される(`rex.nix` の `home.activation.rexAgentSkill`)。Codex は初回のみ `/hooks` で Rex のフックを承認する
+- **エージェント用スキルの方針**:
+  - スキルは `rex` 本体に同梱され、フックの書き込み先(`~/.claude/settings.json`、`~/.codex/hooks.json`)は他ツールも書き込むため、ファイルはリポジトリで管理しない
+  - セッション名はディレクトリ名で管理するため、`--session-naming` は付けない
+  - 試用をやめるときは `rexAgentSkill` を削除してから `rex skill remove` を実行する
 
 ### Verification
 
@@ -72,3 +77,4 @@ Homebrew 公式 cask `rex-app`(安定版)で並行導入する。herdr は使わ
 - [x] `rns` で新規セッションに切り替わり、`cdi` で選んだディレクトリ名がセッション名になる
 - [ ] Cmd+R でセッション名が現在のディレクトリ名になる
 - [ ] 日本語 IME の preedit が正しく描画される
+- [x] `rex skill status` で Claude Code / Codex / OpenCode のスキルが `current` になる
