@@ -4,8 +4,40 @@
 -- セッション切り替え (herdr の Ctrl+Tab と同じ操作)
 rex.bind("ctrl+tab", "session.next")
 rex.bind("ctrl+shift+tab", "session.previous")
--- セッション新規作成 (デフォルトの session.undo_close を上書き)
-rex.bind("cmd+shift+t", "session.new")
+-- セッション新規作成 → cdi → 移動先のディレクトリ名をセッション名に (zsh の rns と同じ流れ)
+-- _rns_pick は home/modules/terminal/rex.nix で定義。切替に Remote Control は不要 (client.queue のため)
+-- Rex Server の PATH に Homebrew が含まれるとは限らないためフルパスで呼ぶ
+local rex_bin = "/opt/homebrew/bin/rex"
+local function rex_cli(...)
+  local r, err = rex.exec{ rex_bin, ... }
+  if not (r and r.ok) then error("rex " .. (...) .. " failed: " .. tostring(err or (r and r.stderr))) end
+  return r.stdout
+end
+rex.action{
+  name = "rns",
+  title = "New Session with cdi",
+  run = function()
+    local id = rex_cli("new"):gsub("%s+$", "")
+    rex_cli("send", "-s", id, "_rns_pick\n")
+    rex.client.queue("session.select", { session_id = id })
+  end,
+}
+rex.bind("cmd+n", "rns")
+rex.bind("cmd+shift+t", "rns") -- デフォルトの session.undo_close を上書き
+
+-- セッション名を、フォーカス中のペインの現在のディレクトリ名に更新
+rex.action{
+  name = "rename_to_cwd",
+  title = "Rename Session to Current Directory",
+  run = function(ctx)
+    local p, err = rex.call("block.method", { session_id = ctx.session_id, block_id = ctx.block_id, method = "process" })
+    local cwd = p and p.foreground and p.foreground.cwd
+    if not cwd then error("cannot read current directory: " .. tostring(err)) end
+    local ok, e = rex.call("session.set_label", { session_id = ctx.session_id, label = cwd:match("([^/]+)/*$") or "/" })
+    if not ok and e then error("rename failed: " .. tostring(e)) end
+  end,
+}
+rex.bind("cmd+r", "rename_to_cwd")
 
 -- サイドバー (herdr の Cmd+S に相当)
 rex.bind("cmd+s", "client.sidebar.toggle")
