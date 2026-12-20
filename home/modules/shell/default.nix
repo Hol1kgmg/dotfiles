@@ -14,6 +14,7 @@
     tree
     btop
     witr # プロセスの実行理由を調べる
+    mole-cleaner # macOSクリーンアップツール（mo コマンド）
   ];
 
   xdg.configFile."btop/btop.conf".source = ./configs/btop/btop.conf;
