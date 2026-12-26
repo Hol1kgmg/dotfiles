@@ -1,5 +1,5 @@
 ---
-status: 'proposed'
+status: 'rejected'
 date: '2026-10-17'
 decision-makers: 'Hol1kgmg'
 ---
@@ -36,6 +36,8 @@ decision-makers: 'Hol1kgmg'
 ## Decision Outcome
 
 kitty を WezTerm と並行導入し、herdr モード相当の設定のみで試用する。採否は試用後に本 ADR の status を `accepted` / `rejected` へ更新して確定する。
+
+**結果(2026-12-26)**: [Rex の試用](./0008-trial-rex.md)へ移行し、kitty は撤去した。cask と `kitty.nix` の import を外し、Dock は Rex.app に差し替えた。設定ファイル(`kitty.nix`、`configs/kitty/`)は残しているため、cask と import を戻せば復元できる。
 
 ### Consequences
 
