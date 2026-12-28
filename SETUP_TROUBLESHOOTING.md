@@ -277,8 +277,6 @@ sudo darwin-rebuild switch --flake .#default --impure
 ```nix
 # nix-darwin/homebrew/taps.nix
 homebrew.taps = [
-  "homebrew/homebrew-core"
-  "homebrew/homebrew-cask"
   "<owner>/<tap名>"
 ];
 ```
