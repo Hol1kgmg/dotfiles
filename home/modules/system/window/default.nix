@@ -1,7 +1,7 @@
 {
   imports = [
     ./rectangle.nix
-    ./yabai.nix
+    ./amethyst.nix
     # ./autoraise.nix # 不具合があり、長期でメンテされてないため削除
     # ./alt-tab-macos.nix # 有料プランによって使いづらくなった
     ./dockdoor.nix

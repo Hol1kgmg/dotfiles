@@ -43,6 +43,7 @@
 
     # ウィンドウ管理
     "rectangle"
+    "amethyst"
     "dockdoor"
 
     # パスワード管理
