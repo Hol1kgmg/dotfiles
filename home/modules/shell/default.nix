@@ -19,4 +19,6 @@
 
   xdg.configFile."btop/btop.conf".source = ./configs/btop/btop.conf;
   xdg.configFile."localhost-top/config.json".source = ./configs/localhost-top/config.json;
+  # XDG_CONFIG_HOME 未設定の macOS では ~/.config を参照しないため home.file を使う
+  home.file."Library/Application Support/lazygit/config.yml".source = ./configs/lazygit/config.yml;
 }
