@@ -77,14 +77,31 @@ rex.bind("alt+shift+l", "pane.focus", { direction = "right" })
 -- フローティングペイン
 rex.bind("alt+f", "pane.new_floating")
 
+-- ペインの現在のディレクトリ。取れなければ親プロセス (シェル) のものを使う (sudo 実行中など)
+-- ペインを開いた直後は root の login しか見えず取れないため、少し待って再試行する
+-- rex.sleep は設定ファイルでは使えないため /bin/sleep で待つ
+local function pane_cwd(ctx)
+  local reason
+  for i = 1, 5 do
+    if i > 1 then rex.exec{ "/bin/sleep", "0.05" } end
+    local p, err = rex.call("block.method", { session_id = ctx.session_id, block_id = ctx.block_id, method = "process" })
+    local fg = p and p.foreground
+    if fg and fg.cwd then return fg.cwd end
+    for _, a in ipairs(p and p.ancestors or {}) do
+      if a.cwd then return a.cwd end
+    end
+    reason = err and tostring(err) or ("foreground=" .. (fg and fg.name or "none"))
+  end
+  return nil, reason
+end
+
 -- フローティングペインで lazygit を起動 (フォーカス中のペインのディレクトリで開く)
 rex.action{
   name = "lazygit_float",
   title = "Open lazygit in Floating Pane",
   run = function(ctx)
-    local p = rex.call("block.method", { session_id = ctx.session_id, block_id = ctx.block_id, method = "process" })
-    local cwd = p and p.foreground and p.foreground.cwd
-    if not cwd then error("cannot read current directory") end
+    local cwd, cwd_err = pane_cwd(ctx)
+    if not cwd then error("cannot read current directory: " .. cwd_err) end
     local _, err = rex.call("session.new_layer", {
       session_id = ctx.session_id,
       bounds = { 0.05, 0.05, 0.9, 0.9 },
