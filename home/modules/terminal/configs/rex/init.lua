@@ -95,23 +95,28 @@ local function pane_cwd(ctx)
   return nil, reason
 end
 
--- フローティングペインで lazygit を起動 (フォーカス中のペインのディレクトリで開く)
-rex.action{
-  name = "lazygit_float",
-  title = "Open lazygit in Floating Pane",
-  run = function(ctx)
-    local cwd, cwd_err = pane_cwd(ctx)
-    if not cwd then error("cannot read current directory: " .. cwd_err) end
-    local _, err = rex.call("session.new_layer", {
-      session_id = ctx.session_id,
-      bounds = { 0.05, 0.05, 0.9, 0.9 },
-      focus = true,
-      layout = { block = {
-        flavor = "com.superlogical.terminal.shell",
-        options = { command = { "/opt/homebrew/bin/lazygit" }, cwd = cwd },
-      } },
-    })
-    if err then error("lazygit failed: " .. tostring(err)) end
-  end,
-}
-rex.bind("alt+g", "lazygit_float")
+-- フローティングペインで TUI を起動 (フォーカス中のペインのディレクトリで開く)
+-- Rex Server の PATH に Homebrew は含まれないためフルパスで呼ぶ
+local function bind_float(key, cmd)
+  rex.action{
+    name = cmd .. "_float",
+    title = "Open " .. cmd .. " in Floating Pane",
+    run = function(ctx)
+      local cwd, cwd_err = pane_cwd(ctx)
+      if not cwd then error("cannot read current directory: " .. cwd_err) end
+      local _, err = rex.call("session.new_layer", {
+        session_id = ctx.session_id,
+        bounds = { 0.05, 0.05, 0.9, 0.9 },
+        focus = true,
+        layout = { block = {
+          flavor = "com.superlogical.terminal.shell",
+          options = { command = { "/opt/homebrew/bin/" .. cmd }, cwd = cwd },
+        } },
+      })
+      if err then error(cmd .. " failed: " .. tostring(err)) end
+    end,
+  }
+  rex.bind(key, cmd .. "_float")
+end
+bind_float("alt+g", "lazygit")
+bind_float("alt+d", "lazydocker")
