@@ -1,6 +1,7 @@
 # NOTE: mise/zoxide/fzf/direnv の shell 統合スクリプト(`eval "$(mise activate zsh)"` 等)を
 # キャッシュし、起動毎のサブプロセス生成コストを省く(oh-my-posh-init-cache.nix も同じ方針)。
-# バイナリの実体(nix store パス)が変わった時だけ再生成する。
+# バイナリの実体(nix store パス)が変わった時だけ再生成する。nix store の mtime は
+# 固定値で比較に使えないため、キャッシュ1行目に記録したパスで判定する。
 # 各ツールの home-manager 側 enableZshIntegration は false にして自動 eval と重複させない。
 
 { config, pkgs, ... }:
@@ -18,9 +19,11 @@
       [[ -z "$bin_path" ]] && return
       bin_path="$(readlink -f "$bin_path" 2>/dev/null || echo "$bin_path")"
 
-      if [[ ! -f "$cache_file" ]] || [[ "$bin_path" -nt "$cache_file" ]]; then
+      local cached=""
+      [[ -r "$cache_file" ]] && read -r cached < "$cache_file"
+      if [[ "$cached" != "# $bin_path" ]]; then
         mkdir -p "$cache_dir"
-        "$bin_path" "$@" > "$cache_file"
+        { print -r -- "# $bin_path"; "$bin_path" "$@"; } > "$cache_file"
       fi
 
       source "$cache_file"
