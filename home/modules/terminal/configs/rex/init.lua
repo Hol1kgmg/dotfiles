@@ -97,8 +97,7 @@ end
 
 -- フローティングペインで TUI を起動 (フォーカス中のペインのディレクトリで開く)
 -- Rex Server の PATH に Homebrew は含まれないためフルパスで呼ぶ
--- command を渡すと、フルパスの代わりにそれを実行する
-local function bind_float(key, cmd, command)
+local function bind_float(key, cmd)
   rex.action{
     name = cmd .. "_float",
     title = "Open " .. cmd .. " in Floating Pane",
@@ -111,7 +110,7 @@ local function bind_float(key, cmd, command)
         focus = true,
         layout = { block = {
           flavor = "com.superlogical.terminal.shell",
-          options = { command = command or { "/opt/homebrew/bin/" .. cmd }, cwd = cwd },
+          options = { command = { "/opt/homebrew/bin/" .. cmd }, cwd = cwd },
         } },
       })
       if err then error(cmd .. " failed: " .. tostring(err)) end
@@ -119,6 +118,5 @@ local function bind_float(key, cmd, command)
   }
   rex.bind(key, cmd .. "_float")
 end
--- nvim とその中で動く lazygit の両方に PATH を通すため、ログインシェル経由で起動する
-bind_float("alt+g", "lazygit", { "/bin/zsh", "-lc", "exec nvim +LazyGit" })
+bind_float("alt+g", "lazygit")
 bind_float("alt+d", "lazydocker")
