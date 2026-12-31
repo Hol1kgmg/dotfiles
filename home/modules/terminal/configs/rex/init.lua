@@ -74,9 +74,6 @@ rex.bind("alt+shift+j", "pane.focus", { direction = "down" })
 rex.bind("alt+shift+k", "pane.focus", { direction = "up" })
 rex.bind("alt+shift+l", "pane.focus", { direction = "right" })
 
--- フローティングペイン
-rex.bind("alt+f", "pane.new_floating")
-
 -- ペインの現在のディレクトリ。取れなければ親プロセス (シェル) のものを使う (sudo 実行中など)
 -- ペインを開いた直後は root の login しか見えず取れないため、少し待って再試行する
 -- rex.sleep は設定ファイルでは使えないため /bin/sleep で待つ
@@ -95,28 +92,29 @@ local function pane_cwd(ctx)
   return nil, reason
 end
 
--- フローティングペインで TUI を起動 (フォーカス中のペインのディレクトリで開く)
+-- フローティングペインで TUI を起動。cmd 省略時はシェル (フォーカス中のペインのディレクトリで開く)
 -- Rex Server の PATH に Homebrew は含まれないためフルパスで呼ぶ
 local function bind_float(key, cmd)
+  local label = cmd or "shell"
   rex.action{
-    name = cmd .. "_float",
-    title = "Open " .. cmd .. " in Floating Pane",
+    name = label .. "_float",
+    title = "Open " .. label .. " in Floating Pane",
     run = function(ctx)
       local cwd, cwd_err = pane_cwd(ctx)
-      if not cwd then error("cannot read current directory: " .. cwd_err) end
+      if cmd and not cwd then error("cannot read current directory: " .. cwd_err) end
       local _, err = rex.call("session.new_layer", {
         session_id = ctx.session_id,
         bounds = { 0.05, 0.05, 0.9, 0.9 },
         focus = true,
         layout = { block = {
           flavor = "com.superlogical.terminal.shell",
-          options = { command = { "/opt/homebrew/bin/" .. cmd }, cwd = cwd },
+          options = { command = cmd and { "/opt/homebrew/bin/" .. cmd }, cwd = cwd },
         } },
       })
-      if err then error(cmd .. " failed: " .. tostring(err)) end
+      if err then error(label .. " failed: " .. tostring(err)) end
     end,
   }
-  rex.bind(key, cmd .. "_float")
+  rex.bind(key, label .. "_float")
 end
-bind_float("alt+g", "lazygit")
+bind_float("alt+f")
 bind_float("alt+d", "lazydocker")
